@@ -4,6 +4,10 @@ my attempt to simulate calculations from interstellar
 
 ## Progress till now
 
+![shadow](media/02_shadow.png)
+
+Stage 2: one ray per pixel traced through the black hole's gravity. Rays that fall in make the black shadow; the rest show a checkerboard sky, bent into rings near the edge (gravitational lensing).
+
 ![rays](media/01_rays.gif)
 
 Stage 1: light rays bending around a black hole. Rays aimed closer than 3√3 ≈ 5.2 units from the centre fall in; the rest escape, some after wrapping around the hole.
@@ -13,6 +17,7 @@ Stage 1: light rays bending around a black hole. Rays aimed closer than 3√3 �
 | Stage | Folder | Goal | Status | Video |
 |---|---|---|---|---|
 | 1 | `stages/01_rays` | Light rays bend around a black hole | done | [mp4](media/01_rays.mp4) |
+| 2 | `stages/02_shadow` | 3D camera, one ray per pixel: the shadow against a warped sky | done | [png](media/02_shadow.png) |
 
 ## Recording
 
