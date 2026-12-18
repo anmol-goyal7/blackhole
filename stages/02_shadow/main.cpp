@@ -49,7 +49,8 @@ int main() {
         if (dist < b.radius || dist > 40) {
           break;
         }
-        r.dir += -3 * r.h * r.h * r.pos * 0.1 / (dist * dist * dist * dist * dist);
+        r.dir +=
+            -3 * r.h * r.h * r.pos * 0.1 / (dist * dist * dist * dist * dist);
         r.pos += r.dir * 0.1;
       }
       Color c;
