@@ -6,7 +6,7 @@ my attempt to simulate calculations from interstellar
 
 ![disk](media/03_disk.png)
 
-Stage 3: a flat orange disk around the black hole, from 6 to 12 units out. The camera is level with the disk, so without gravity it would only be a thin line; light from the far side bends over and under the hole, so it shows up as a full ring around the shadow.
+Stage 3: a flat orange disk around the black hole, from 6 to 12 units out. The camera sits slightly above the disk and points at the hole. The band across the front is the near side of the disk; the arch above the shadow and the loop below it are the far side, seen because its light bends over and under the hole.
 
 ![shadow](media/02_shadow.png)
 
@@ -22,7 +22,7 @@ Stage 1: light rays bending around a black hole. Rays aimed closer than 3âˆš3 â‰
 |---|---|---|---|---|
 | 1 | `stages/01_rays` | Light rays bend around a black hole | done | [mp4](media/01_rays.mp4) |
 | 2 | `stages/02_shadow` | 3D camera, one ray per pixel: the shadow against a warped sky | done | [png](media/02_shadow.png) |
-| 3 | `stages/03_disk` | A flat disk around the black hole, bent into a ring by gravity | done | [png](media/03_disk.png) |
+| 3 | `stages/03_disk` | A flat disk around the black hole, its far side bent into view by gravity | done | [png](media/03_disk.png) |
 
 ## Recording
 
