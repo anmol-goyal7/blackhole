@@ -23,11 +23,17 @@ int main() {
 	InitWindow(screenWidth, screenHeight, "blackhole: 03 disk");
 	SetTargetFPS(60);
 	Eigen::Vector3d camPos;
-	camPos << 0, 0, -30;
+	camPos << 0, 4, -30;
 
 	blackhole b;
 	b.radius = 2;
 	b.pos << 0, 0, 0;
+
+	// camera axes: forward points at the black hole, right and up span the picture
+	Eigen::Vector3d worldUp(0, 1, 0);
+	Eigen::Vector3d forward = (b.pos - camPos).normalized();
+	Eigen::Vector3d right = worldUp.cross(forward).normalized();
+	Eigen::Vector3d up = forward.cross(right);
 
 	Image img = GenImageColor(renderW, renderH, RED);
 	Texture2D tex = LoadTextureFromImage(img);
@@ -38,7 +44,7 @@ int main() {
 			double v = (renderH / 2.0 - y) / (renderW / 2.0);
 
 			Eigen::Vector3d dir;
-			dir << u * 0.5, v * 0.5, 1;
+			dir = forward + u * 0.5 * right + v * 0.5 * up;
 			dir = dir.normalized();
 			ray r;
 			r.pos = camPos;
