@@ -1,0 +1,36 @@
+# Anmol's C/C++ style: tabs for indentation, same-line braces, int *p
+BasedOnStyle: LLVM
+Language: Cpp
+
+# Indentation: real tabs to indent, spaces only to line things up
+UseTab: ForIndentation
+IndentWidth: 4
+TabWidth: 4
+ContinuationIndentWidth: 4
+AccessModifierOffset: -4
+IndentCaseLabels: false
+
+# Braces on the same line: int f() {
+BreakBeforeBraces: Attach
+
+# Pointers and references stick to the name: int *p, int &r
+DerivePointerAlignment: false
+PointerAlignment: Right
+ReferenceAlignment: Pointer
+
+# Line width
+ColumnLimit: 100
+
+# Keep short things from being crammed onto one line
+AllowShortFunctionsOnASingleLine: Empty
+AllowShortIfStatementsOnASingleLine: Never
+AllowShortLoopsOnASingleLine: false
+AllowShortBlocksOnASingleLine: Never
+
+# Includes
+SortIncludes: CaseSensitive
+IncludeBlocks: Preserve
+
+# Blank lines
+MaxEmptyLinesToKeep: 1
+KeepEmptyLinesAtTheStartOfBlocks: false
