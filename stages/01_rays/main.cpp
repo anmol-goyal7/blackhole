@@ -12,6 +12,7 @@ struct ray {
 	Eigen::Vector2d pos;
 	Eigen::Vector2d dir;
 	double h;
+	std::vector<Eigen::Vector2d> trail;
 };
 
 int toScreenX(double x, double scale) {
@@ -49,6 +50,7 @@ int main() {
 			if (dist >= b.radius && dist < 40) {
 				r.dir += -3 * r.h * r.h * r.pos * 0.1 / std::pow(dist, 5);
 				r.pos += r.dir * 0.1;
+				r.trail.push_back(r.pos);
 			}
 		}
 		BeginDrawing();
@@ -57,7 +59,11 @@ int main() {
 		DrawCircle(toScreenX(b.pos(0), scale), toScreenY(b.pos(1), scale),
 		           static_cast<float>(b.radius * scale), BLACK);
 		for (ray &r : rays) {
-			DrawCircle(toScreenX(r.pos(0), scale), toScreenY(r.pos(1), scale), 3, YELLOW);
+			for (size_t i = 0; i + 1 < r.trail.size(); i++) {
+				DrawLine(toScreenX(r.trail[i](0), scale), toScreenY(r.trail[i](1), scale),
+				         toScreenX(r.trail[i + 1](0), scale), toScreenY(r.trail[i + 1](1), scale),
+				         YELLOW);
+			}
 		}
 		EndDrawing();
 	}
