@@ -1,0 +1,74 @@
+#include "raylib.h"
+#include <Eigen/Dense>
+#include <cmath>
+#include <vector>
+
+struct blackhole {
+	double radius;
+	Eigen::Vector3d pos;
+};
+
+struct ray {
+	Eigen::Vector3d pos;
+	Eigen::Vector3d dir;
+};
+
+int main() {
+	const int screenWidth = 1280;
+	const int screenHeight = 720;
+	const int renderW = 1280;
+	const int renderH = 720;
+
+	InitWindow(screenWidth, screenHeight, "blackhole: 02 shadow");
+	SetTargetFPS(60);
+	Eigen::Vector3d camPos;
+	camPos << 0, 0, -30;
+
+	blackhole b;
+	b.radius = 2;
+	b.pos << 0, 0, 0;
+
+	Image img = GenImageColor(renderW, renderH, RED);
+	Texture2D tex = LoadTextureFromImage(img);
+
+	for (int x = 0; x < renderW; x++) {
+		for (int y = 0; y < renderH; y++) {
+			double u = (x - renderW / 2.0) / (renderW / 2.0);
+			double v = (renderH / 2.0 - y) / (renderW / 2.0);
+
+			Eigen::Vector3d dir;
+			dir << u * 0.5, v * 0.5, 1;
+			dir = dir.normalized();
+			ray r;
+			r.pos = camPos;
+			r.dir = dir;
+			for (int i = 0; i < 2000; i++) {
+				double dist = r.pos.norm();
+				if (dist < b.radius || dist > 40) {
+					break;
+				}
+				r.pos += r.dir * 0.1;
+			}
+			Color c;
+			if (r.pos.norm() < b.radius) {
+				c = BLACK;
+			} else {
+				c = DARKGRAY;
+			}
+			ImageDrawPixel(&img, x, y, c);
+		}
+	}
+
+	UpdateTexture(tex, img.data);
+	while (!WindowShouldClose()) {
+		BeginDrawing();
+		ClearBackground(Color{30, 30, 30, 255});
+		DrawTexturePro(tex, Rectangle{0, 0, (float)renderW, (float)renderH},
+		               Rectangle{0, 0, (float)screenWidth, (float)screenHeight}, Vector2{0, 0},
+		               0.0f, WHITE);
+		EndDrawing();
+	}
+
+	CloseWindow();
+	return 0;
+}
