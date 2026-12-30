@@ -56,12 +56,22 @@ int main() {
 			if (r.pos.norm() < b.radius) {
 				c = BLACK;
 			} else {
-				c = DARKGRAY;
+				Eigen::Vector3d d = r.dir.normalized();
+				double theta = std::atan2(d(0), d(2));
+				double phi = std::asin(d(1));
+				int cx = (int)std::floor(theta * 6);
+				int cy = (int)std::floor(phi * 6);
+				if ((cx + cy) % 2 == 0) {
+					c = WHITE;
+				} else {
+					c = DARKGRAY;
+				}
 			}
 			ImageDrawPixel(&img, x, y, c);
 		}
 	}
 
+	ExportImage(img, "media/02_shadow.png");
 	UpdateTexture(tex, img.data);
 	while (!WindowShouldClose()) {
 		BeginDrawing();
