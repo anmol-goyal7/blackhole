@@ -11,6 +11,7 @@ struct blackhole {
 struct ray {
 	Eigen::Vector3d pos;
 	Eigen::Vector3d dir;
+	double h;
 };
 
 int main() {
@@ -42,11 +43,13 @@ int main() {
 			ray r;
 			r.pos = camPos;
 			r.dir = dir;
+			r.h = r.pos.cross(r.dir).norm();
 			for (int i = 0; i < 2000; i++) {
 				double dist = r.pos.norm();
 				if (dist < b.radius || dist > 40) {
 					break;
 				}
+				r.dir += -3 * r.h * r.h * r.pos * 0.1 / (dist * dist * dist * dist * dist);
 				r.pos += r.dir * 0.1;
 			}
 			Color c;
