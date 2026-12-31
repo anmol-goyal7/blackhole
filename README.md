@@ -6,6 +6,10 @@ source - [arxiv.org/pdf/1502.03808](https://arxiv.org/pdf/1502.03808)
 
 ## progress till now
 
+![disk](media/03_disk.png)
+
+stage 3: a flat orange disk around the black hole, gravity bends light from its far side so it shows above and below the shadow
+
 ![shadow](media/02_shadow.png)
 
 stage 2: one ray per pixel, the ones that fall in make the black shadow and the rest show a checkerboard sky
