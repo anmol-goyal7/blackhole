@@ -179,14 +179,22 @@ int main() {
 				Eigen::Vector3d light(0, 0, 0);
 				double clear = 1;
 
-				for (int i = 0; i < 2000; i++) {
+				for (int i = 0; i < 20000; i++) {
 					double dist = r.pos.norm();
 					if (dist < b.radius || dist > 70) {
 						break;
 					}
 
-					r.dir += -3 * r.h * r.h * r.pos * 0.1 / (dist * dist * dist * dist * dist);
-					r.pos += r.dir * 0.1;
+					double flatDist = std::sqrt(r.pos.x() * r.pos.x() + r.pos.z() * r.pos.z());
+					double gap =
+					    std::max(std::abs(r.pos.y()) - 0.075 * flatDist, flatDist - diskOuter);
+					double step = std::clamp(0.5 * gap, 0.05, 0.03 * dist);
+					if (dist < 10) {
+						step = std::min(0.05, 0.01 * dist);
+					}
+
+					r.dir += -3 * r.h * r.h * r.pos * step / (dist * dist * dist * dist * dist);
+					r.pos += r.dir * step;
 
 					double gasDist = std::sqrt(r.pos.x() * r.pos.x() + r.pos.z() * r.pos.z());
 					double height = std::abs(r.pos.y());
@@ -200,7 +208,7 @@ int main() {
 						double n = dust(r.pos, thickness, time);
 						density *= std::exp(11 * n);
 
-						double blocked = 1 - std::exp(-(density * 0.05 / thickness));
+						double blocked = 1 - std::exp(-(density * 0.5 * step / thickness));
 						light += clear * blocked * gasColour(r, b) * std::exp(4 * n);
 						clear *= 1 - blocked;
 					}
