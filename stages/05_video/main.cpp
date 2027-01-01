@@ -70,9 +70,11 @@ Eigen::Vector3d gasColour(const ray &r, const blackhole &b) {
 	return brightness * Eigen::Vector3d(1, 0.14 + 0.54 * heat, 0.03 + 0.46 * heat * heat);
 }
 
-double dust(const Eigen::Vector3d &p, double thickness) {
-	double out = std::log(std::sqrt(p.x() * p.x() + p.z() * p.z()));
+double dust(const Eigen::Vector3d &p, double thickness, double time) {
+	double distance = std::sqrt(p.x() * p.x() + p.z() * p.z());
+	double out = std::log(distance);
 	double turn = std::atan2(p.z(), p.x()) / (2 * PI) + 0.3 * out;
+	turn -= 0.16 * std::pow(6 / distance, 1.5) * time;
 	double up = p.y() / thickness;
 
 	double sum = 0;
@@ -124,6 +126,7 @@ int main() {
 	const int renderW = 3840;
 	const int renderH = 2160;
 	const int frames = 300;
+	const double fps = 30;
 	const double view = 0.65;
 	const double tilt = 20 * PI / 180;
 
@@ -142,6 +145,7 @@ int main() {
 	std::filesystem::create_directories("build/frames/05_video");
 
 	for (int f = 0; f < frames; f++) {
+		double time = f / fps - 6;
 		Eigen::Vector3d camPos;
 		camPos << 52, 7, -30;
 
@@ -185,7 +189,7 @@ int main() {
 						double fade = (diskOuter - gasDist) / (diskOuter - diskInner);
 						density *= fade * fade * fade;
 
-						double n = dust(r.pos, thickness);
+						double n = dust(r.pos, thickness, time);
 						density *= std::exp(11 * n);
 
 						double blocked = 1 - std::exp(-(density * 0.05 / thickness));
