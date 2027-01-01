@@ -35,9 +35,10 @@ Eigen::Vector3d gasColour(const ray &r, const blackhole &b) {
 
 	double doppler = std::sqrt(1 - gasSpeed * gasSpeed) / (1 - gasSpeed * towards);
 
-	double brightness = doppler * doppler * doppler * doppler;
+	double heat = std::min(1.15, std::pow(diskInner / gasDist, 0.6) * std::sqrt(doppler));
+	double brightness = 2.3 * heat * heat * heat;
 
-	return brightness * Eigen::Vector3d(1, 161 / 255.0, 0);
+	return brightness * Eigen::Vector3d(1, 0.14 + 0.54 * heat, 0.03 + 0.46 * heat * heat);
 }
 
 int main() {
