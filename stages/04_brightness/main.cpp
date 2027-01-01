@@ -1,5 +1,6 @@
 #include "raylib.h"
 #include <Eigen/Dense>
+#include <algorithm>
 #include <cmath>
 #include <vector>
 
@@ -75,12 +76,17 @@ int main() {
 				gasDir = gasDir.normalized();
 
 				double gasDist = r.pos.norm();
-				[[maybe_unused]] double gasSpeed = 0;
+				double gasSpeed = 0;
 				gasSpeed = (1 / (std::sqrt(gasDist - b.radius)));
 
-				[[maybe_unused]] double towards = gasDir.dot(-r.dir.normalized());
+				double towards = gasDir.dot(-r.dir.normalized());
 
-				c = ORANGE;
+				double doppler = std::sqrt(1 - gasSpeed * gasSpeed) / (1 - gasSpeed * towards);
+				double brightness = doppler * doppler * doppler * doppler;
+
+				double red = std::min(255.0, 255 * brightness);
+				double green = std::min(255.0, 161 * brightness);
+				c = Color{(unsigned char)red, (unsigned char)green, 0, 255};
 			} else if (r.pos.norm() < b.radius) {
 				c = BLACK;
 			} else {
