@@ -20,6 +20,11 @@ unsigned char darken(unsigned char value) {
 	return 255 * 0.5 * x * x * x;
 }
 
+double film(double x) {
+	double y = x * (2.51 * x + 0.03) / (x * (2.43 * x + 0.59) + 0.14);
+	return std::pow(std::min(1.0, y), 1 / 2.2);
+}
+
 double noise(int x, int y, int z) {
 	unsigned int n = x * 374761393u + y * 668265263u + z * 1103515245u;
 	n = (n ^ (n >> 13)) * 1274126177u;
@@ -176,9 +181,9 @@ int main() {
 				Color photo = GetImageColor(sky, skyX, skyY);
 				c = Color{darken(photo.r), darken(photo.g), darken(photo.b), 255};
 			}
-			c.r = std::min(255.0, clear * c.r + 255 * light.x());
-			c.g = std::min(255.0, clear * c.g + 255 * light.y());
-			c.b = std::min(255.0, clear * c.b + 255 * light.z());
+			c.r = std::min(255.0, clear * c.r + 255 * film(light.x()));
+			c.g = std::min(255.0, clear * c.g + 255 * film(light.y()));
+			c.b = std::min(255.0, clear * c.b + 255 * film(light.z()));
 			ImageDrawPixel(&img, x, y, c);
 		}
 	}
