@@ -91,6 +91,32 @@ double dust(const Eigen::Vector3d &p, double thickness) {
 	return sum / total - 0.5;
 }
 
+void addGlow(Image &img) {
+	Image glow = ImageCopy(img);
+	for (int x = 0; x < glow.width; x++) {
+		for (int y = 0; y < glow.height; y++) {
+			Color p = GetImageColor(glow, x, y);
+			p.r = std::max(0, p.r - 150);
+			p.g = std::max(0, p.g - 150);
+			p.b = std::max(0, p.b - 150);
+			ImageDrawPixel(&glow, x, y, p);
+		}
+	}
+	ImageBlurGaussian(&glow, glow.width / 60);
+
+	for (int x = 0; x < img.width; x++) {
+		for (int y = 0; y < img.height; y++) {
+			Color p = GetImageColor(img, x, y);
+			Color g = GetImageColor(glow, x, y);
+			p.r = std::min(255.0, p.r + 0.6 * g.r);
+			p.g = std::min(255.0, p.g + 0.6 * g.g);
+			p.b = std::min(255.0, p.b + 0.6 * g.b);
+			ImageDrawPixel(&img, x, y, p);
+		}
+	}
+	UnloadImage(glow);
+}
+
 int main() {
 	const int screenWidth = 1280;
 	const int screenHeight = 720;
@@ -188,6 +214,7 @@ int main() {
 		}
 	}
 
+	addGlow(img);
 	ImageResize(&img, screenWidth, screenHeight);
 	ExportImage(img, "media/05_look.png");
 	Texture2D tex = LoadTextureFromImage(img);
