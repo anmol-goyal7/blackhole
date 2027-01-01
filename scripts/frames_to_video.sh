@@ -18,7 +18,7 @@ command -v ffmpeg >/dev/null || { echo "missing: ffmpeg (sudo pacman -S --needed
 echo "Encoding MP4..."
 ffmpeg -loglevel error -y -framerate "$fps" -i "$frames/frame_%04d.png" -an \
   -vf "crop=trunc(iw/2)*2:trunc(ih/2)*2,scale=out_range=tv,format=yuv420p" -color_range tv \
-  -c:v libx264 -preset slow -crf 18 -profile:v high -movflags +faststart \
+  -c:v libx264 -preset slow -crf 14 -profile:v high -movflags +faststart \
   "$out/$name.mp4"
 
 echo "Making GIF..."
