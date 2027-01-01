@@ -128,6 +128,9 @@ int main() {
 	const int frames = 300;
 	const double fps = 30;
 	const double view = 0.65;
+	const double camDist = 60;
+	const double startAngle = 6.7 * PI / 180;
+	const double endAngle = 16 * PI / 180;
 	const double tilt = 20 * PI / 180;
 
 	SetTraceLogLevel(LOG_WARNING);
@@ -146,8 +149,13 @@ int main() {
 
 	for (int f = 0; f < frames; f++) {
 		double time = f / fps - 6;
+		double t = f / (frames - 1.0);
+		t = t * t * (3 - 2 * t);
+		double angle = startAngle + t * (endAngle - startAngle);
+
 		Eigen::Vector3d camPos;
-		camPos << 52, 7, -30;
+		camPos << 0.866 * std::cos(angle), std::sin(angle), -0.5 * std::cos(angle);
+		camPos *= camDist;
 
 		Eigen::Vector3d worldUp(0, 1, 0);
 		Eigen::Vector3d forward = (b.pos - camPos).normalized();
