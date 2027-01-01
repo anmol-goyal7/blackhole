@@ -6,6 +6,10 @@ source - [arxiv.org/pdf/1502.03808](https://arxiv.org/pdf/1502.03808)
 
 ## progress till now
 
+![camera rise](media/04_camera_rise.gif)
+
+stage 4 video: the camera rises above the disk and the arch opens into a full ring ([full video](media/04_camera_rise.mp4))
+
 ![brightness](media/04_brightness.png)
 
 stage 4: the gas now moves around the black hole, the side coming towards the camera looks brighter and the side going away looks darker
