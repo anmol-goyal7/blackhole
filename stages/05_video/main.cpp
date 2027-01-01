@@ -4,6 +4,7 @@
 #include <cmath>
 #include <cstdio>
 #include <filesystem>
+#include <string>
 
 struct blackhole {
 	double radius;
@@ -179,6 +180,11 @@ int main() {
 	std::filesystem::create_directories("build/frames/05_video");
 
 	for (int f = 0; f < frames; f++) {
+		std::string file = TextFormat("build/frames/05_video/frame_%04d.png", f);
+		if (FileExists(file.c_str())) {
+			continue;
+		}
+
 		double time = f / fps - 6;
 		double t = f / (frames - 1.0);
 		t = t * t * (3 - 2 * t);
@@ -258,7 +264,8 @@ int main() {
 
 		ImageResize(&img, videoW, videoH);
 		addGlow(img);
-		ExportImage(img, TextFormat("build/frames/05_video/frame_%04d.png", f));
+		ExportImage(img, "build/frames/05_video/part.png");
+		std::filesystem::rename("build/frames/05_video/part.png", file);
 		UnloadImage(img);
 
 		std::printf("frame %d of %d\n", f + 1, frames);
