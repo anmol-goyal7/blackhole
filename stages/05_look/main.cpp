@@ -120,8 +120,8 @@ void addGlow(Image &img) {
 int main() {
 	const int screenWidth = 1280;
 	const int screenHeight = 720;
-	const int renderW = 640;
-	const int renderH = 360;
+	const int renderW = 2560;
+	const int renderH = 1440;
 
 	InitWindow(screenWidth, screenHeight, "blackhole: 05 look");
 	SetTargetFPS(60);
