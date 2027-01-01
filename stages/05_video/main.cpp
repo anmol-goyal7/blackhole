@@ -16,9 +16,40 @@ struct ray {
 	double h;
 };
 
-unsigned char darken(unsigned char value) {
-	double x = value / 255.0;
-	return 255 * 0.5 * x * x * x;
+double darken(double value) {
+	return std::min(1.0, 0.95 * std::pow(value / 255.0, 2.4));
+}
+
+double blend(double topLeft, double topRight, double bottomLeft, double bottomRight, double fx,
+             double fy) {
+	double top = topLeft * (1 - fx) + topRight * fx;
+	double bottom = bottomLeft * (1 - fx) + bottomRight * fx;
+	return top * (1 - fy) + bottom * fy;
+}
+
+Color skyColour(const Image &sky, const Eigen::Vector3d &dir) {
+	Eigen::Vector3d d = dir.normalized();
+	double theta = std::atan2(d.x(), d.z());
+	double phi = std::asin(d.y());
+
+	double skyX = (theta + PI) / (2 * PI) * sky.width - 0.5;
+	double skyY = (PI / 2 - phi) / PI * sky.height - 0.5;
+	int x0 = std::floor(skyX);
+	int y0 = std::clamp((int)std::floor(skyY), 0, sky.height - 2);
+	double fx = skyX - x0;
+	double fy = std::clamp(skyY - y0, 0.0, 1.0);
+	int left = (x0 + sky.width) % sky.width;
+	int right = (left + 1) % sky.width;
+
+	Color a = GetImageColor(sky, left, y0);
+	Color b = GetImageColor(sky, right, y0);
+	Color c = GetImageColor(sky, left, y0 + 1);
+	Color e = GetImageColor(sky, right, y0 + 1);
+
+	double red = 255 * darken(blend(a.r, b.r, c.r, e.r, fx, fy));
+	double green = 255 * darken(blend(a.g, b.g, c.g, e.g, fx, fy));
+	double blue = 255 * darken(blend(a.b, b.b, c.b, e.b, fx, fy));
+	return Color{(unsigned char)red, (unsigned char)green, (unsigned char)blue, 255};
 }
 
 double film(double x) {
@@ -216,16 +247,7 @@ int main() {
 
 				Color c = BLACK;
 				if (r.pos.norm() >= b.radius) {
-					Eigen::Vector3d d = r.dir.normalized();
-					double theta = std::atan2(d.x(), d.z());
-					double phi = std::asin(d.y());
-
-					int skyX = (theta + PI) / (2 * PI) * sky.width;
-					int skyY = (PI / 2 - phi) / PI * sky.height;
-					skyX = std::clamp(skyX, 0, sky.width - 1);
-					skyY = std::clamp(skyY, 0, sky.height - 1);
-					Color photo = GetImageColor(sky, skyX, skyY);
-					c = Color{darken(photo.r), darken(photo.g), darken(photo.b), 255};
+					c = skyColour(sky, r.dir);
 				}
 				c.r = std::min(255.0, clear * c.r + 255 * film(light.x()));
 				c.g = std::min(255.0, clear * c.g + 255 * film(light.y()));
