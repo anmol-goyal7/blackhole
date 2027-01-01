@@ -20,6 +20,26 @@ unsigned char darken(unsigned char value) {
 	return 255 * 0.5 * x * x * x;
 }
 
+const double diskInner = 6;
+const double diskOuter = 28;
+
+Eigen::Vector3d gasColour(const ray &r, const blackhole &b) {
+	Eigen::Vector3d gasDir(-r.pos.z(), 0, r.pos.x());
+	gasDir = gasDir.normalized();
+
+	double gasDist = r.pos.norm();
+	double gasSpeed = 0;
+	gasSpeed = (1 / (std::sqrt(gasDist - b.radius)));
+
+	double towards = gasDir.dot(-r.dir.normalized());
+
+	double doppler = std::sqrt(1 - gasSpeed * gasSpeed) / (1 - gasSpeed * towards);
+
+	double brightness = doppler * doppler * doppler * doppler;
+
+	return brightness * Eigen::Vector3d(1, 161 / 255.0, 0);
+}
+
 int main() {
 	const int screenWidth = 1280;
 	const int screenHeight = 720;
@@ -66,7 +86,8 @@ int main() {
 			r.pos = camPos;
 			r.dir = dir;
 			r.h = r.pos.cross(r.dir).norm();
-			bool raycrossed = false;
+			Eigen::Vector3d light(0, 0, 0);
+			double clear = 1;
 
 			for (int i = 0; i < 2000; i++) {
 				double dist = r.pos.norm();
@@ -75,35 +96,24 @@ int main() {
 				}
 				r.dir += -3 * r.h * r.h * r.pos * 0.1 / (dist * dist * dist * dist * dist);
 
-				double height = r.pos.y();
 				r.pos += r.dir * 0.1;
-				if (height * r.pos.y() < 0) {
-					double distance = std::sqrt(r.pos.x() * r.pos.x() + r.pos.z() * r.pos.z());
 
-					if (distance > 6 && distance < 12) {
-						raycrossed = true;
-						break;
-					}
+				double gasDist = std::sqrt(r.pos.x() * r.pos.x() + r.pos.z() * r.pos.z());
+				double height = std::abs(r.pos.y());
+				double thickness = 0.025 * gasDist;
+
+				if (gasDist > diskInner && gasDist < diskOuter && height < 3 * thickness) {
+					double density = std::exp(-(height * height) / (2 * thickness * thickness));
+					double fade = (diskOuter - gasDist) / (diskOuter - diskInner);
+					density *= fade * fade * fade;
+
+					double blocked = 1 - std::exp(-(density * 0.05 / thickness));
+					light += clear * blocked * gasColour(r, b);
+					clear *= 1 - blocked;
 				}
 			}
 			Color c;
-			if (raycrossed) {
-				Eigen::Vector3d gasDir(-r.pos.z(), 0, r.pos.x());
-				gasDir = gasDir.normalized();
-
-				double gasDist = r.pos.norm();
-				double gasSpeed = 0;
-				gasSpeed = (1 / (std::sqrt(gasDist - b.radius)));
-
-				double towards = gasDir.dot(-r.dir.normalized());
-
-				double doppler = std::sqrt(1 - gasSpeed * gasSpeed) / (1 - gasSpeed * towards);
-				double brightness = doppler * doppler * doppler * doppler;
-
-				double red = std::min(255.0, 255 * brightness);
-				double green = std::min(255.0, 161 * brightness);
-				c = Color{(unsigned char)red, (unsigned char)green, 0, 255};
-			} else if (r.pos.norm() < b.radius) {
+			if (r.pos.norm() < b.radius) {
 				c = BLACK;
 			} else {
 				Eigen::Vector3d d = r.dir.normalized();
@@ -117,6 +127,9 @@ int main() {
 				Color photo = GetImageColor(sky, skyX, skyY);
 				c = Color{darken(photo.r), darken(photo.g), darken(photo.b), 255};
 			}
+			c.r = std::min(255.0, clear * c.r + 255 * light.x());
+			c.g = std::min(255.0, clear * c.g + 255 * light.y());
+			c.b = std::min(255.0, clear * c.b + 255 * light.z());
 			ImageDrawPixel(&img, x, y, c);
 		}
 	}
