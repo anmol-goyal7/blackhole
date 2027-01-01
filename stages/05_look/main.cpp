@@ -20,6 +20,29 @@ unsigned char darken(unsigned char value) {
 	return 255 * 0.5 * x * x * x;
 }
 
+double noise(int x, int y, int z) {
+	unsigned int n = x * 374761393u + y * 668265263u + z * 1103515245u;
+	n = (n ^ (n >> 13)) * 1274126177u;
+	n = n ^ (n >> 16);
+	return n / 4294967295.0;
+}
+
+double smoothNoise(double x, double y, double z, int around) {
+	int i = std::floor(x), j = std::floor(y), k = std::floor(z);
+	double fx = x - i, fy = y - j, fz = z - k;
+	fx = fx * fx * (3 - 2 * fx);
+	fy = fy * fy * (3 - 2 * fy);
+	fz = fz * fz * (3 - 2 * fz);
+	int a = ((i % around) + around) % around;
+	int b = (a + 1) % around;
+	auto level = [&](int z0) {
+		double low = noise(a, j, z0) * (1 - fx) + noise(b, j, z0) * fx;
+		double high = noise(a, j + 1, z0) * (1 - fx) + noise(b, j + 1, z0) * fx;
+		return low * (1 - fy) + high * fy;
+	};
+	return level(k) * (1 - fz) + level(k + 1) * fz;
+}
+
 const double diskInner = 6;
 const double diskOuter = 28;
 
@@ -39,6 +62,28 @@ Eigen::Vector3d gasColour(const ray &r, const blackhole &b) {
 	double brightness = 2.3 * heat * heat * heat;
 
 	return brightness * Eigen::Vector3d(1, 0.14 + 0.54 * heat, 0.03 + 0.46 * heat * heat);
+}
+
+double dust(const Eigen::Vector3d &p, double thickness) {
+	double out = std::log(std::sqrt(p.x() * p.x() + p.z() * p.z()));
+	double turn = std::atan2(p.z(), p.x()) / (2 * PI) + 0.3 * out;
+	double up = p.y() / thickness;
+
+	double sum = 0;
+	double total = 0;
+	double size = 1;
+	int around = 24;
+	double across = 16;
+	double tall = 0.8;
+	for (int k = 0; k < 6; k++) {
+		sum += size * smoothNoise(turn * around, out * across, up * tall + k * 10, around);
+		total += size;
+		size *= 0.65;
+		around *= 2;
+		across *= 2;
+		tall *= 1.6;
+	}
+	return sum / total - 0.5;
 }
 
 int main() {
@@ -108,8 +153,11 @@ int main() {
 					double fade = (diskOuter - gasDist) / (diskOuter - diskInner);
 					density *= fade * fade * fade;
 
+					double n = dust(r.pos, thickness);
+					density *= std::exp(11 * n);
+
 					double blocked = 1 - std::exp(-(density * 0.05 / thickness));
-					light += clear * blocked * gasColour(r, b);
+					light += clear * blocked * gasColour(r, b) * std::exp(4 * n);
 					clear *= 1 - blocked;
 				}
 			}
