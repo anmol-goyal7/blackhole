@@ -6,6 +6,10 @@ source - [arxiv.org/pdf/1502.03808](https://arxiv.org/pdf/1502.03808)
 
 ## progress till now
 
+![video](media/05_video.gif)
+
+stage 5 video: the gas moves around the black hole while the camera rises ([full video in 1080p](media/05_video.mp4))
+
 ![look](media/05_look.png)
 
 stage 5: thick glowing gas with dust in it, coloured by its heat, and the milky way behind the black hole
